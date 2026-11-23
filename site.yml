@@ -1,0 +1,10 @@
+---
+- name: Jenkins on Docker Desktop for macOS
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - role: jenkins_docker
+      vars:
+        # Docker Desktop for Mac must be running before this playbook is run.
+        jenkins_data_dir: "{{ playbook_dir }}/data/jenkins"
+

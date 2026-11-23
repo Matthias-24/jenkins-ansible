@@ -1,0 +1,12 @@
+---
+jenkins_container_name: jenkins
+jenkins_image: jenkins/jenkins:lts-jdk21
+jenkins_host_port: 8080
+jenkins_agent_port: 50000
+jenkins_data_dir: "{{ playbook_dir }}/data/jenkins"
+jenkins_plugins:
+  - workflow-aggregator
+  - git
+  - docker-workflow
+jenkins_restart_policy: unless-stopped
+

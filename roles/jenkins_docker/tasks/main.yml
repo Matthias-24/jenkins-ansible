@@ -1,0 +1,39 @@
+---
+- name: Ensure Jenkins data directory exists on the Mac host
+  ansible.builtin.file:
+    path: "{{ jenkins_data_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Pull Jenkins image
+  community.docker.docker_image:
+    name: "{{ jenkins_image }}"
+    source: pull
+
+- name: Install requested Jenkins plugins in a temporary container
+  community.docker.docker_container:
+    name: "{{ jenkins_container_name }}-plugin-installer"
+    image: "{{ jenkins_image }}"
+    command: >-
+      bash -c "jenkins-plugin-cli
+      --plugins {{ jenkins_plugins | join(' ') }}
+      --plugin-download-directory /var/jenkins_home/plugins"
+    volumes:
+      - "{{ jenkins_data_dir }}:/var/jenkins_home"
+    state: started
+    detach: false
+    cleanup: true
+  when: jenkins_plugins | length > 0
+
+- name: Start Jenkins
+  community.docker.docker_container:
+    name: "{{ jenkins_container_name }}"
+    image: "{{ jenkins_image }}"
+    state: started
+    restart_policy: "{{ jenkins_restart_policy }}"
+    published_ports:
+      - "{{ jenkins_host_port }}:8080"
+      - "{{ jenkins_agent_port }}:50000"
+    volumes:
+      - "{{ jenkins_data_dir }}:/var/jenkins_home"
+
