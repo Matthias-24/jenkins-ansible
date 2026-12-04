@@ -41,3 +41,16 @@ ansible-playbook -i inventory/localhost.yml site.yml \
 - The role talks to Docker Desktop through the local Docker socket; no Linux systemd/service setup is used.
 - Docker Desktop must allow file sharing for the project directory if the bind mount is rejected.
 - The Jenkins container runs Linux inside Docker Desktop's Linux VM, which is expected on macOS.
+
+## Workspace and credentials with Ansible Vault
+
+The Mac directory `/Users/matthiaslange/work/jenkins-workspace` is mounted at `/var/jenkins_home/workspace`.
+
+```bash
+mkdir -p group_vars/localhost
+cp group_vars/localhost/vault.yml.example group_vars/localhost/vault.yml
+ansible-vault encrypt group_vars/localhost/vault.yml
+ansible-playbook -i inventory/localhost.yml site.yml --ask-vault-pass
+```
+
+Credentials from the encrypted file are created by a Jenkins startup Groovy script. Never commit the unencrypted `vault.yml`.

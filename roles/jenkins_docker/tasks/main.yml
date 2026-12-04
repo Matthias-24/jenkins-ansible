@@ -5,6 +5,12 @@
     state: directory
     mode: "0755"
 
+- name: Install Jenkins credentials bootstrap script
+  ansible.builtin.template:
+    src: init.groovy.d/credentials.groovy.j2
+    dest: "{{ jenkins_data_dir }}/init.groovy.d/credentials.groovy"
+    mode: "0600"
+  when: jenkins_credentials | length > 0
 - name: Pull Jenkins image
   community.docker.docker_image:
     name: "{{ jenkins_image }}"
@@ -25,15 +31,25 @@
     cleanup: true
   when: jenkins_plugins | length > 0
 
+- name: Install Jenkins admin bootstrap script
+  ansible.builtin.template:
+    src: init.groovy.d/admin.groovy.j2
+    dest: "{{ jenkins_data_dir }}/init.groovy.d/admin.groovy"
+    mode: "0600"
+  when:
+    - jenkins_admin_username | length > 0
+    - jenkins_admin_password | length > 0
+
 - name: Start Jenkins
   community.docker.docker_container:
     name: "{{ jenkins_container_name }}"
     image: "{{ jenkins_image }}"
     state: started
     restart_policy: "{{ jenkins_restart_policy }}"
+    env:
+       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
     published_ports:
       - "{{ jenkins_host_port }}:8080"
       - "{{ jenkins_agent_port }}:50000"
     volumes:
       - "{{ jenkins_data_dir }}:/var/jenkins_home"
-

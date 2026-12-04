@@ -1,0 +1,6 @@
+---
+jenkins_credentials:
+  - id: github-https
+    description: GitHub HTTPS credentials
+    username: matthias
+    password: matthias

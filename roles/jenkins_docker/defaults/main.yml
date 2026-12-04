@@ -1,9 +1,12 @@
 ---
 jenkins_container_name: jenkins
 jenkins_image: jenkins/jenkins:lts-jdk21
-jenkins_host_port: 8080
+jenkins_admin_username: admin
+jenkins_admin_password: ""
+jenkins_host_port: 8081
 jenkins_agent_port: 50000
-jenkins_data_dir: "{{ playbook_dir }}/data/jenkins"
+jenkins_data_dir: /Users/matthiaslange/work/jenkins-workspace
+jenkins_credentials: []
 jenkins_plugins:
   - workflow-aggregator
   - git
