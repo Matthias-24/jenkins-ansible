@@ -1,0 +1,35 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-checks:
+    name: Ansible syntax and lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Ansible and ansible-lint
+        run: python -m pip install --upgrade ansible-core ansible-lint
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r collections/requirements.yml
+
+      - name: Check playbook syntax
+        run: ansible-playbook -i inventory/localhost.yml site.yml --syntax-check
+
+      - name: Run ansible-lint
+        run: ansible-lint site.yml roles
