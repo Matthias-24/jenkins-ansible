@@ -1,4 +1,4 @@
-# Jenkins in Docker on macOS
+# Jenkins in Docker on macOS 
 
 This Ansible project runs the official Jenkins LTS Docker image using Docker Desktop for Mac.
 Jenkins data is persisted under `data/jenkins`, and plugins are installed before the Jenkins container starts.
