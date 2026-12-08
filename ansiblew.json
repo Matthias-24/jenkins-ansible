@@ -3,6 +3,8 @@
   "requirements": [
     "ansible-core==2.21.6",
     "ansible-lint==26.11.1",
+    "requests",
+    "docker",
     "jmespath",
     "netaddr",
     "dnspython"

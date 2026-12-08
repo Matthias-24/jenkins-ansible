@@ -115,7 +115,33 @@ def install_ansible(target, ansible_requirement, extra_packages):
 def install_vars_plugins(target):
     info("Install vars plugin to set ansible_python_interpreter")
     with open(os.path.join(target, "interpreter.py"), "w", encoding="utf-8") as fp:
-        fp.write("""from ansible.plugins.vars import BaseVarsPlugin\n\nclass VarsModule(BaseVarsPlugin):\n    def get_vars(self, loader, path, entities, cache=True):\n        return {'ansible_python_interpreter': 'python'}\n""")
+        fp.write("""import sys
+from ansible.plugins.vars import BaseVarsPlugin
+
+class VarsModule(BaseVarsPlugin):
+    def get_vars(self, loader, path, entities, cache=True):
+        return {'ansible_python_interpreter': sys.executable}
+""")
+
+
+def repair_venv_scripts(venv):
+    python = os.path.join(venv, "bin", "python")
+    bindir = os.path.join(venv, "bin")
+    if not os.path.exists(python):
+        die(f"Python executable not found in virtual environment: {python}")
+    for name in os.listdir(bindir):
+        path = os.path.join(bindir, name)
+        if not os.path.isfile(path) or not os.access(path, os.X_OK):
+            continue
+        try:
+            with open(path, "rb") as fp:
+                content = fp.read()
+            if content.startswith(b"#!"):
+                _, _, rest = content.partition(b"\n")
+                with open(path, "wb") as fp:
+                    fp.write((f"#!{python}\n").encode("utf-8") + rest)
+        except OSError:
+            pass
 
 
 def main():
@@ -129,11 +155,15 @@ def main():
     workspace = os.path.join(find_workspace(), requirement.replace("/", "_"), config_hash)
     ansible = os.path.join(workspace, "ansible")
     install_ansible(ansible, requirement, extra)
+    repair_venv_scripts(ansible)
     if "ANSIBLE_VARS_PLUGINS" not in os.environ:
-        vars_dir = os.path.join(workspace, "vars_plugins")
+        vars_dir = os.path.join(workspace, "vars_plugins-py314")
         install_vars_plugins(vars_dir)
         os.environ["ANSIBLE_VARS_PLUGINS"] = vars_dir
-    os.execv(os.path.join(ansible, "bin", ANSIBLE_COMMAND), [ANSIBLE_COMMAND, *sys.argv[1:]])
+    command = os.path.join(ansible, "bin", ANSIBLE_COMMAND)
+    # Execute through the venv interpreter because venv entry-point shebangs
+    # can still reference the temporary directory used during installation.
+    os.execv(os.path.join(ansible, "bin", "python"), ["python", command, *sys.argv[1:]])
 
 
 if __name__ == "__main__":
