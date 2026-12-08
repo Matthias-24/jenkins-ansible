@@ -2,7 +2,6 @@
 galaxy_info:
   role_name: jenkins_docker
   author: local
-  license: MIT
   description: Run Jenkins LTS in Docker on macOS
   min_ansible_version: "2.14"
   platforms:
@@ -10,3 +9,4 @@ galaxy_info:
       versions:
         - all
 dependencies: []
+
