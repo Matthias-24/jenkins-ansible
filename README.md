@@ -33,7 +33,7 @@ Override the defaults without editing the role:
 
 ```bash
 ansible-playbook -i inventory/localhost.yml site.yml \
-  -e 'jenkins_plugins=[git,workflow-aggregator,pipeline-stage-view,credentials-binding]'
+  -e 'jenkins_docker_plugins=[git,workflow-aggregator,pipeline-stage-view,credentials-binding]'
 ```
 
 ## macOS notes

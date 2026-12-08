@@ -1,15 +1,15 @@
 ---
-jenkins_container_name: jenkins
-jenkins_image: jenkins/jenkins:lts-jdk21
-jenkins_admin_username: admin
-jenkins_admin_password: ""
-jenkins_host_port: 8081
-jenkins_agent_port: 50000
-jenkins_data_dir: /Users/matthiaslange/work/jenkins-workspace
-jenkins_credentials: []
-jenkins_plugins:
+jenkins_docker_container_name: jenkins
+jenkins_docker_image: jenkins/jenkins:lts-jdk21
+jenkins_docker_admin_username: admin
+jenkins_docker_admin_password: ""
+jenkins_docker_host_port: 8081
+jenkins_docker_agent_port: 50000
+jenkins_docker_data_dir: /Users/matthiaslange/work/jenkins-workspace
+jenkins_docker_credentials: []
+jenkins_docker_plugins:
   - workflow-aggregator
   - git
   - docker-workflow
-jenkins_restart_policy: unless-stopped
+jenkins_docker_restart_policy: unless-stopped
 

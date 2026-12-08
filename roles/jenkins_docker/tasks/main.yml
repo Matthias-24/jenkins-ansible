@@ -1,55 +1,55 @@
 ---
 - name: Ensure Jenkins data directory exists on the Mac host
   ansible.builtin.file:
-    path: "{{ jenkins_data_dir }}"
+    path: "{{ jenkins_docker_data_dir }}"
     state: directory
     mode: "0755"
 
 - name: Install Jenkins credentials bootstrap script
   ansible.builtin.template:
     src: init.groovy.d/credentials.groovy.j2
-    dest: "{{ jenkins_data_dir }}/init.groovy.d/credentials.groovy"
+    dest: "{{ jenkins_docker_data_dir }}/init.groovy.d/credentials.groovy"
     mode: "0600"
-  when: jenkins_credentials | length > 0
+  when: jenkins_docker_credentials | length > 0
 - name: Pull Jenkins image
   community.docker.docker_image:
-    name: "{{ jenkins_image }}"
+    name: "{{ jenkins_docker_image }}"
     source: pull
 
 - name: Install requested Jenkins plugins in a temporary container
   community.docker.docker_container:
-    name: "{{ jenkins_container_name }}-plugin-installer"
-    image: "{{ jenkins_image }}"
+    name: "{{ jenkins_docker_container_name }}-plugin-installer"
+    image: "{{ jenkins_docker_image }}"
     command: >-
       bash -c "jenkins-plugin-cli
-      --plugins {{ jenkins_plugins | join(' ') }}
+      --plugins {{ jenkins_docker_plugins | join(' ') }}
       --plugin-download-directory /var/jenkins_home/plugins"
     volumes:
-      - "{{ jenkins_data_dir }}:/var/jenkins_home"
+      - "{{ jenkins_docker_data_dir }}:/var/jenkins_home"
     state: started
     detach: false
     cleanup: true
-  when: jenkins_plugins | length > 0
+  when: jenkins_docker_plugins | length > 0
 
 - name: Install Jenkins admin bootstrap script
   ansible.builtin.template:
     src: init.groovy.d/admin.groovy.j2
-    dest: "{{ jenkins_data_dir }}/init.groovy.d/admin.groovy"
+    dest: "{{ jenkins_docker_data_dir }}/init.groovy.d/admin.groovy"
     mode: "0600"
   when:
-    - jenkins_admin_username | length > 0
-    - jenkins_admin_password | length > 0
+    - jenkins_docker_admin_username | length > 0
+    - jenkins_docker_admin_password | length > 0
 
 - name: Start Jenkins
   community.docker.docker_container:
-    name: "{{ jenkins_container_name }}"
-    image: "{{ jenkins_image }}"
+    name: "{{ jenkins_docker_container_name }}"
+    image: "{{ jenkins_docker_image }}"
     state: started
-    restart_policy: "{{ jenkins_restart_policy }}"
+    restart_policy: "{{ jenkins_docker_restart_policy }}"
     env:
        JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
     published_ports:
-      - "{{ jenkins_host_port }}:8080"
-      - "{{ jenkins_agent_port }}:50000"
+      - "{{ jenkins_docker_host_port }}:8080"
+      - "{{ jenkins_docker_agent_port }}:50000"
     volumes:
-      - "{{ jenkins_data_dir }}:/var/jenkins_home"
+      - "{{ jenkins_docker_data_dir }}:/var/jenkins_home"

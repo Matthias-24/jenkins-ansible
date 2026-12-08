@@ -1,5 +1,5 @@
 ---
-jenkins_credentials:
+jenkins_docker_credentials:
   - id: github-https
     description: GitHub HTTPS credentials
     username: matthias
