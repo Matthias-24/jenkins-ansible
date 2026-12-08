@@ -7,4 +7,3 @@
       vars:
         # Docker Desktop for Mac must be running before this playbook is run.
         jenkins_docker_data_dir: /Users/matthiaslange/work/jenkins-workspace
-

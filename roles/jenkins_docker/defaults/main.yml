@@ -12,4 +12,3 @@ jenkins_docker_plugins:
   - git
   - docker-workflow
 jenkins_docker_restart_policy: unless-stopped
-

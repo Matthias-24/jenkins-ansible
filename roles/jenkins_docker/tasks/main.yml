@@ -47,7 +47,7 @@
     state: started
     restart_policy: "{{ jenkins_docker_restart_policy }}"
     env:
-       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
     published_ports:
       - "{{ jenkins_docker_host_port }}:8080"
       - "{{ jenkins_docker_agent_port }}:50000"
