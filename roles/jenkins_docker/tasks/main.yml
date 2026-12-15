@@ -57,6 +57,7 @@
     name: "{{ jenkins_docker_container_name }}"
     image: "{{ jenkins_docker_image }}"
     state: started
+    restart: true
     restart_policy: "{{ jenkins_docker_restart_policy }}"
     env:
       JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
