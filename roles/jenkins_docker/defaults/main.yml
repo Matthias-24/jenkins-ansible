@@ -11,4 +11,9 @@ jenkins_docker_plugins:
   - workflow-aggregator
   - git
   - docker-workflow
+  - job-dsl
 jenkins_docker_restart_policy: unless-stopped
+jenkins_docker_seed_repo_url: git@github.com:Matthias-24/jenkins-ansible.git
+jenkins_docker_seed_branch: '*/main'
+jenkins_docker_seed_credentials_id: ''
+jenkins_docker_seed_cron: 'H/30 * * * *'
