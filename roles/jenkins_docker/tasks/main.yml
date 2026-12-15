@@ -5,6 +5,18 @@
     state: directory
     mode: "0755"
 
+- name: Ensure Jenkins init script directory exists
+  ansible.builtin.file:
+    path: "{{ jenkins_docker_data_dir }}/init.groovy.d"
+    state: directory
+    mode: "0755"
+
+- name: Install master seed bootstrap script
+  ansible.builtin.template:
+    src: init.groovy.d/master-seed.groovy.j2
+    dest: "{{ jenkins_docker_data_dir }}/init.groovy.d/master-seed.groovy"
+    mode: "0644"
+
 - name: Install Jenkins credentials bootstrap script
   ansible.builtin.template:
     src: init.groovy.d/credentials.groovy.j2

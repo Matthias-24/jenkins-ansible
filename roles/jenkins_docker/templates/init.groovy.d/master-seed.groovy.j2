@@ -1,0 +1,43 @@
+import jenkins.model.Jenkins
+import java.nio.charset.StandardCharsets
+
+// Create the seed once. Subsequent startups preserve any UI changes.
+def jenkins = Jenkins.get()
+if (jenkins.getItem('master-seed') == null) {
+    def config = '''<project>
+  <description>Checkt Git aus und verarbeitet alle DSL-Dateien alle 30 Minuten.</description>
+  <keepDependencies>false</keepDependencies>
+  <properties/>
+  <scm class="hudson.plugins.git.GitSCM" plugin="git">
+    <configVersion>2</configVersion>
+    <userRemoteConfigs><hudson.plugins.git.UserRemoteConfig>
+      <url>{{ jenkins_seed_repo_url | e }}</url>
+{% if jenkins_seed_credentials_id | length > 0 %}
+      <credentialsId>{{ jenkins_seed_credentials_id | e }}</credentialsId>
+{% endif %}
+    </hudson.plugins.git.UserRemoteConfig></userRemoteConfigs>
+    <branches><hudson.plugins.git.BranchSpec><name>{{ jenkins_seed_branch | e }}</name></hudson.plugins.git.BranchSpec></branches>
+    <extensions/>
+  </scm>
+  <assignedNode>built-in</assignedNode>
+  <canRoam>false</canRoam>
+  <disabled>false</disabled>
+  <blockBuildWhenDownstreamBuilding>false</blockBuildWhenDownstreamBuilding>
+  <blockBuildWhenUpstreamBuilding>false</blockBuildWhenUpstreamBuilding>
+  <triggers><hudson.triggers.TimerTrigger><spec>{{ jenkins_seed_cron | e }}</spec></hudson.triggers.TimerTrigger></triggers>
+  <concurrentBuild>false</concurrentBuild>
+  <builders><javaposse.jobdsl.plugin.ExecuteDslScripts plugin="job-dsl">
+    <targets>dsl-jobs/**/*.groovy</targets>
+    <usingScriptText>false</usingScriptText>
+    <sandbox>true</sandbox>
+    <ignoreExisting>false</ignoreExisting>
+    <ignoreMissingFiles>false</ignoreMissingFiles>
+    <removedJobAction>IGNORE</removedJobAction>
+    <removedViewAction>IGNORE</removedViewAction>
+    <lookupStrategy>JENKINS_ROOT</lookupStrategy>
+  </javaposse.jobdsl.plugin.ExecuteDslScripts></builders>
+  <publishers/>
+  <buildWrappers/>
+</project>'''
+    jenkins.createProjectFromXML('master-seed', new ByteArrayInputStream(config.getBytes(StandardCharsets.UTF_8)))
+}
