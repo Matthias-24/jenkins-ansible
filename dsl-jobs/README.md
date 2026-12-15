@@ -9,7 +9,7 @@ Der Freestyle-Job `master-seed` läuft auf dem eingebauten Jenkins-Node, checkt 
 3. Jenkins neu starten, damit das installierte `init.groovy.d/master-seed.groovy` geladen wird. Das Playbook startet einen bereits laufenden Container nicht zwangsläufig neu.
 4. In Jenkins `master-seed` öffnen und mit **Build Now** testen. Danach läuft der Job alle 30 Minuten.
 
-Die Rollen-Defaults `jenkins_seed_repo_url`, `jenkins_seed_branch`, `jenkins_seed_credentials_id` und `jenkins_seed_cron` steuern die erstmalige Einrichtung. Bei einem privaten Repository die ID eines vorhandenen Jenkins-SSH-Credentials konfigurieren; Git und die GitHub-Host-Key-Verifikation müssen auf dem Agent funktionieren. Der Seed wird nur angelegt, wenn er noch nicht existiert. Spätere Änderungen müssen in der Jenkins-Jobkonfiguration erfolgen.
+Die Rollen-Defaults `jenkins_docker_seed_repo_url`, `jenkins_docker_seed_branch`, `jenkins_docker_seed_credentials_id` und `jenkins_docker_seed_cron` steuern die erstmalige Einrichtung. Bei einem privaten Repository die ID eines vorhandenen Jenkins-SSH-Credentials konfigurieren; Git und die GitHub-Host-Key-Verifikation müssen auf dem Agent funktionieren. Der Seed wird nur angelegt, wenn er noch nicht existiert. Spätere Änderungen müssen in der Jenkins-Jobkonfiguration erfolgen.
 
 Der Seed läuft in der Groovy-Sandbox. Falls Jenkins eine Freigabe verlangt, muss ein Administrator diese unter **Manage Jenkins → In-process Script Approval** prüfen. Nur vertrauenswürdige Personen dürfen den DSL-Branch ändern.
 

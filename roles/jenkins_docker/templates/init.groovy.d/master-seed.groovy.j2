@@ -11,12 +11,12 @@ if (jenkins.getItem('master-seed') == null) {
   <scm class="hudson.plugins.git.GitSCM" plugin="git">
     <configVersion>2</configVersion>
     <userRemoteConfigs><hudson.plugins.git.UserRemoteConfig>
-      <url>{{ jenkins_seed_repo_url | e }}</url>
-{% if jenkins_seed_credentials_id | length > 0 %}
-      <credentialsId>{{ jenkins_seed_credentials_id | e }}</credentialsId>
+      <url>{{ jenkins_docker_seed_repo_url | e }}</url>
+{% if jenkins_docker_seed_credentials_id | length > 0 %}
+      <credentialsId>{{ jenkins_docker_seed_credentials_id | e }}</credentialsId>
 {% endif %}
     </hudson.plugins.git.UserRemoteConfig></userRemoteConfigs>
-    <branches><hudson.plugins.git.BranchSpec><name>{{ jenkins_seed_branch | e }}</name></hudson.plugins.git.BranchSpec></branches>
+    <branches><hudson.plugins.git.BranchSpec><name>{{ jenkins_docker_seed_branch | e }}</name></hudson.plugins.git.BranchSpec></branches>
     <extensions/>
   </scm>
   <assignedNode>built-in</assignedNode>
@@ -24,7 +24,7 @@ if (jenkins.getItem('master-seed') == null) {
   <disabled>false</disabled>
   <blockBuildWhenDownstreamBuilding>false</blockBuildWhenDownstreamBuilding>
   <blockBuildWhenUpstreamBuilding>false</blockBuildWhenUpstreamBuilding>
-  <triggers><hudson.triggers.TimerTrigger><spec>{{ jenkins_seed_cron | e }}</spec></hudson.triggers.TimerTrigger></triggers>
+  <triggers><hudson.triggers.TimerTrigger><spec>{{ jenkins_docker_seed_cron | e }}</spec></hudson.triggers.TimerTrigger></triggers>
   <concurrentBuild>false</concurrentBuild>
   <builders><javaposse.jobdsl.plugin.ExecuteDslScripts plugin="job-dsl">
     <targets>dsl-jobs/**/*.groovy</targets>
